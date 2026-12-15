@@ -165,7 +165,7 @@ package enum KeyValueEncoding {
         for (name, value) in sorted {
             if !output.isEmpty { output.append("\n")}
             let name = sanitize ? name.replacingOccurrences(of: ":", with: "") : name
-            let value = sanitize ? String(value.filter { !$0.isWhitespace }) : value
+            let value = sanitize ? String(value.map { $0.isNewline ? " " : $0 }) : value
             output.append("\(name): \(value)")
         }
         return output
@@ -176,10 +176,9 @@ package enum KeyValueEncoding {
         var output: [String: String] = [:]
         for pair in pairs {
             if let separatorIndex = pair.firstIndex(of: ":") {
-                let valueStartIndex = pair.index(separatorIndex, offsetBy: 2)
-                if pair.indices.contains(valueStartIndex) {
-                    output[String(pair[..<separatorIndex])] = String(pair[valueStartIndex...])
-                }
+                var value = pair[pair.index(after: separatorIndex)...]
+                if value.first == " " { value = value.dropFirst() }
+                output[String(pair[..<separatorIndex])] = String(value)
             }
         }
         return output
